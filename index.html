@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IPC Salud — Agenda de Citas</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --navy:    #0b2e5e;
+  --blue:    #1558a8;
+  --sky:     #2d8dd9;
+  --teal:    #1aa89a;
+  --light:   #e8f3fb;
+  --white:   #ffffff;
+  --gray-50: #f6f9fc;
+  --gray-100:#e9eef5;
+  --gray-300:#c0ccd9;
+  --gray-500:#7a8fa8;
+  --gray-700:#3d4f62;
+  --text:    #1a2b3c;
+  --danger:  #e03050;
+  --warn:    #e07830;
+  --success: #18a06a;
+  --r:8px;
+  --shadow:0 2px 16px rgba(11,46,94,.10);
+  --shadow-lg:0 8px 40px rgba(11,46,94,.16);
+}
+
+body{font-family:'DM Sans',sans-serif;background:var(--gray-50);color:var(--text);min-height:100vh;}
+
+/* ── HEADER ── */
+header{
+  background:var(--navy);
+  padding:0 2rem;
+  height:60px;
+  display:flex;align-items:center;gap:1rem;
+  position:sticky;top:0;z-index:100;
+  border-bottom:3px solid var(--sky);
+}
+.logo{display:flex;align-items:center;gap:.7rem}
+.logo-cross{
+  width:32px;height:32px;
+  background:linear-gradient(135deg,var(--sky),var(--teal));
+  border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;color:#fff;font-weight:700;
+}
+.logo-name{
+  font-family:'Outfit',sans-serif;
+  font-size:1.1rem;font-weight:700;
+  color:#fff;letter-spacing:.03em;
+}
+.logo-name span{color:var(--sky);}
+header nav{margin-left:auto;display:flex;gap:1.5rem;}
+header nav a{
+  color:rgba(255,255,255,.7);
+  font-size:.82rem;font-weight:500;
+  text-decoration:none;transition:color .15s;
+}
+header nav a:hover{color:#fff;}
+.header-badge{
+  background:var(--teal);color:#fff;
+  font-size:.72rem;font-weight:600;
+  padding:3px 10px;border-radius:20px;
+  letter-spacing:.04em;
+}
+
+/* ── HERO STRIP ── */
+.hero-strip{
+  background:linear-gradient(100deg,var(--blue) 0%,var(--navy) 55%,#0d3870 100%);
+  padding:2rem 2rem 1.8rem;
+  display:flex;align-items:center;gap:2rem;
+  flex-wrap:wrap;
+}
+.hero-strip h1{
+  font-family:'Outfit',sans-serif;
+  font-size:1.5rem;font-weight:700;color:#fff;
+}
+.hero-strip p{font-size:.88rem;color:rgba(255,255,255,.7);margin-top:.25rem;}
+.hero-pills{display:flex;gap:.5rem;margin-left:auto;flex-wrap:wrap;}
+.pill{
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.2);
+  color:rgba(255,255,255,.9);
+  font-size:.75rem;padding:4px 12px;
+  border-radius:20px;white-space:nowrap;
+}
+
+/* ── LAYOUT ── */
+.page{max-width:1180px;margin:0 auto;padding:1.8rem 1.5rem 3rem;}
+.grid-main{display:grid;grid-template-columns:340px 1fr;gap:1.5rem;align-items:start;}
+
+/* ── PANELS ── */
+.card{
+  background:var(--white);
+  border:1px solid var(--gray-100);
+  border-radius:var(--r);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.card-header{
+  background:linear-gradient(90deg,var(--navy),var(--blue));
+  padding:.85rem 1.2rem;
+  display:flex;align-items:center;gap:.6rem;
+}
+.card-header h2{
+  font-family:'Outfit',sans-serif;
+  font-size:.88rem;font-weight:600;
+  color:#fff;letter-spacing:.04em;text-transform:uppercase;
+}
+.card-header .icon{font-size:1rem;}
+.card-body{padding:1.2rem;}
+
+/* ── FORM ── */
+.fgroup{display:flex;flex-direction:column;gap:5px;margin-bottom:.9rem;}
+.fgroup label{font-size:.76rem;font-weight:600;color:var(--gray-500);letter-spacing:.05em;text-transform:uppercase;}
+.fgroup input,.fgroup select,.fgroup textarea{
+  border:1.5px solid var(--gray-100);
+  border-radius:6px;
+  padding:.55rem .8rem;
+  font-family:'DM Sans',sans-serif;
+  font-size:.88rem;color:var(--text);
+  background:var(--gray-50);
+  outline:none;transition:border-color .15s,box-shadow .15s;
+}
+.fgroup input:focus,.fgroup select:focus,.fgroup textarea:focus{
+  border-color:var(--sky);
+  box-shadow:0 0 0 3px rgba(45,141,217,.12);
+  background:#fff;
+}
+.fgroup textarea{resize:vertical;min-height:60px;}
+.fgroup select option{background:#fff;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;}
+
+.btn-primary{
+  width:100%;padding:.65rem;
+  background:linear-gradient(135deg,var(--blue),var(--sky));
+  color:#fff;border:none;border-radius:6px;
+  font-family:'Outfit',sans-serif;
+  font-size:.9rem;font-weight:600;
+  cursor:pointer;transition:opacity .15s,transform .12s;
+  letter-spacing:.02em;
+}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px);}
+.btn-ghost{
+  width:100%;padding:.55rem;
+  background:transparent;color:var(--gray-500);
+  border:1.5px solid var(--gray-100);
+  border-radius:6px;font-size:.82rem;font-weight:500;
+  cursor:pointer;transition:all .12s;margin-top:.5rem;
+  font-family:'DM Sans',sans-serif;
+}
+.btn-ghost:hover{border-color:var(--sky);color:var(--blue);}
+
+/* ── CALENDAR ── */
+.cal-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.9rem 1.2rem .5rem;
+}
+.cal-nav .month-name{
+  font-family:'Outfit',sans-serif;
+  font-size:1rem;font-weight:700;color:var(--navy);
+}
+.cal-btn{
+  background:var(--gray-50);border:1.5px solid var(--gray-100);
+  border-radius:6px;width:30px;height:30px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:.9rem;transition:all .12s;
+}
+.cal-btn:hover{background:var(--light);border-color:var(--sky);}
+
+.cal-grid{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  gap:2px;padding:.5rem 1rem 1rem;
+}
+.cal-dow{
+  text-align:center;font-size:.68rem;font-weight:700;
+  color:var(--gray-500);letter-spacing:.06em;
+  padding-bottom:.4rem;
+}
+.cal-day{
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;border-radius:6px;
+  cursor:pointer;transition:background .12s;position:relative;
+  color:var(--gray-700);
+}
+.cal-day:hover:not(.empty):not(.past){background:var(--light);}
+.cal-day.empty{cursor:default;}
+.cal-day.past{color:var(--gray-300);cursor:default;}
+.cal-day.today{
+  background:var(--navy);color:#fff;font-weight:700;
+}
+.cal-day.has-cita::after{
+  content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
+  width:5px;height:5px;border-radius:50%;background:var(--teal);
+}
+.cal-day.today.has-cita::after{background:#7ef0e0;}
+.cal-day.selected{
+  background:var(--sky);color:#fff;font-weight:600;
+}
+.cal-day.past-month{background:var(--gray-50);border-left:2px solid var(--gray-100);}
+
+/* ── RIGHT COLUMN ── */
+.tabs{display:flex;border-bottom:2px solid var(--gray-100);margin-bottom:1.2rem;}
+.tab{
+  padding:.6rem 1.2rem;font-size:.83rem;font-weight:600;
+  color:var(--gray-500);cursor:pointer;
+  border-bottom:2px solid transparent;margin-bottom:-2px;
+  transition:color .12s;white-space:nowrap;
+}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue);}
+
+/* ── APPOINTMENT LIST ── */
+.cita-item{
+  display:flex;gap:1rem;align-items:flex-start;
+  padding:.9rem;border:1px solid var(--gray-100);
+  border-radius:var(--r);margin-bottom:.7rem;
+  transition:box-shadow .12s;background:#fff;
+}
+.cita-item:hover{box-shadow:var(--shadow);}
+.cita-date-box{
+  min-width:52px;text-align:center;
+  background:var(--light);border-radius:6px;
+  padding:.4rem .3rem;
+}
+.cita-date-box .day{
+  font-family:'Outfit',sans-serif;
+  font-size:1.4rem;font-weight:700;color:var(--navy);line-height:1;
+}
+.cita-date-box .mon{font-size:.68rem;font-weight:600;color:var(--sky);text-transform:uppercase;letter-spacing:.05em;}
+.cita-info{flex:1;}
+.cita-name{font-weight:600;font-size:.9rem;color:var(--navy);}
+.cita-spec{font-size:.78rem;color:var(--sky);font-weight:500;margin-top:2px;}
+.cita-meta{display:flex;gap:.7rem;margin-top:.4rem;flex-wrap:wrap;}
+.cita-chip{
+  font-size:.72rem;background:var(--gray-50);
+  border:1px solid var(--gray-100);
+  border-radius:4px;padding:2px 7px;color:var(--gray-700);
+}
+.cita-actions{display:flex;gap:.4rem;align-items:center;}
+.ic-btn{
+  width:28px;height:28px;border-radius:5px;
+  border:1px solid var(--gray-100);background:transparent;
+  cursor:pointer;font-size:.8rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .12s;
+}
+.ic-btn:hover.edit{border-color:var(--sky);color:var(--sky);background:var(--light);}
+.ic-btn:hover.del{border-color:var(--danger);color:var(--danger);background:#fff0f2;}
+
+.badge-estado{
+  font-size:.68rem;font-weight:700;
+  padding:2px 8px;border-radius:20px;
+  letter-spacing:.03em;
+}
+.badge-confirmada{background:#d1fae5;color:#065f46;}
+.badge-pendiente{background:#fef3c7;color:#92400e;}
+.badge-pasada{background:var(--gray-100);color:var(--gray-500);}
+.badge-cancelada{background:#fee2e2;color:#991b1b;}
+
+.empty-msg{
+  text-align:center;padding:2.5rem 1rem;
+  color:var(--gray-500);font-size:.88rem;
+}
+.empty-msg span{font-size:2rem;display:block;margin-bottom:.5rem;opacity:.5;}
+
+/* ── STATS ROW ── */
+.stats-row{display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+.stat-c{
+  flex:1;min-width:110px;
+  background:#fff;border:1px solid var(--gray-100);
+  border-radius:var(--r);padding:.9rem 1rem;
+  border-top:3px solid var(--sky);
+}
+.stat-c.green{border-top-color:var(--teal);}
+.stat-c.navy{border-top-color:var(--navy);}
+.stat-c.warn{border-top-color:var(--warn);}
+.stat-label{font-size:.7rem;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.06em;}
+.stat-val{font-family:'Outfit',sans-serif;font-size:1.7rem;font-weight:700;color:var(--navy);margin-top:2px;}
+
+/* ── MODAL ── */
+.overlay{
+  position:fixed;inset:0;background:rgba(11,46,94,.5);
+  display:flex;align-items:center;justify-content:center;
+  z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.overlay.show{opacity:1;pointer-events:all;}
+.modal{
+  background:#fff;border-radius:12px;
+  padding:2rem;max-width:420px;width:92%;
+  box-shadow:var(--shadow-lg);
+  transform:scale(.96);transition:transform .2s;
+}
+.overlay.show .modal{transform:scale(1);}
+.modal h3{font-family:'Outfit',sans-serif;font-size:1.05rem;font-weight:700;color:var(--navy);margin-bottom:.4rem;}
+.modal p{font-size:.85rem;color:var(--gray-500);margin-bottom:1.4rem;line-height:1.6;}
+.modal-actions{display:flex;gap:.75rem;justify-content:flex-end;}
+.btn-cancel-modal{
+  padding:.5rem 1.2rem;border:1.5px solid var(--gray-100);
+  border-radius:6px;background:transparent;cursor:pointer;
+  font-size:.84rem;font-weight:500;color:var(--gray-700);
+  font-family:'DM Sans',sans-serif;
+}
+.btn-del-modal{
+  padding:.5rem 1.2rem;background:var(--danger);color:#fff;
+  border:none;border-radius:6px;cursor:pointer;
+  font-size:.84rem;font-weight:600;font-family:'Outfit',sans-serif;
+}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:1.5rem;right:1.5rem;
+  background:var(--navy);color:#fff;
+  border-left:4px solid var(--teal);
+  border-radius:8px;padding:.75rem 1.3rem;
+  font-size:.85rem;box-shadow:var(--shadow-lg);
+  transform:translateY(100px);opacity:0;
+  transition:all .25s cubic-bezier(.4,0,.2,1);z-index:999;
+}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.error{border-left-color:var(--danger);}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--navy);color:rgba(255,255,255,.55);
+  text-align:center;padding:1.2rem;
+  font-size:.78rem;border-top:2px solid var(--sky);
+}
+footer b{color:#fff;}
+
+/* ── SEARCH BAR ── */
+.search-bar-wrap{
+  display:flex;gap:.7rem;align-items:center;
+  margin-bottom:1.2rem;
+}
+.search-bar-wrap input{
+  flex:1;border:1.5px solid var(--gray-100);border-radius:6px;
+  padding:.55rem .9rem .55rem 2.2rem;
+  font-family:'DM Sans',sans-serif;font-size:.88rem;
+  background:var(--gray-50) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237a8fa8' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") .7rem center no-repeat;
+  outline:none;transition:border-color .15s,box-shadow .15s;
+}
+.search-bar-wrap input:focus{
+  border-color:var(--sky);box-shadow:0 0 0 3px rgba(45,141,217,.12);background:#fff;
+}
+.search-clear{
+  background:transparent;border:none;color:var(--gray-500);
+  cursor:pointer;font-size:1.1rem;padding:0 .3rem;line-height:1;
+}
+.search-clear:hover{color:var(--danger);}
+.search-result-count{
+  font-size:.75rem;color:var(--gray-500);white-space:nowrap;
+}
+
+/* ── CONFLICT BADGE ── */
+.conflict-banner{
+  background:#fff7ed;border:1.5px solid #f97316;border-radius:var(--r);
+  padding:.7rem 1rem;margin-bottom:1rem;
+  display:flex;align-items:flex-start;gap:.6rem;
+  font-size:.82rem;color:#9a3412;
+}
+.conflict-banner .cb-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px;}
+.conflict-banner strong{display:block;font-weight:700;margin-bottom:.2rem;}
+.conflict-item{
+  background:#fee2e2;border-left:3px solid var(--danger);
+  border-radius:4px;padding:.35rem .7rem;margin-top:.35rem;
+  font-size:.78rem;color:#7f1d1d;
+}
+
+/* ── PRINT BTN ── */
+.btn-print{
+  display:flex;align-items:center;gap:.4rem;
+  padding:.5rem 1rem;
+  background:var(--navy);color:#fff;border:none;border-radius:6px;
+  font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:600;
+  cursor:pointer;transition:opacity .15s;white-space:nowrap;
+}
+.btn-print:hover{opacity:.85;}
+
+/* ── PRINT STYLES ── */
+@media print{
+  header,footer,.hero-strip,.stats-row,.grid-main>div:first-child,
+  .tabs,.cita-actions,.btn-print,.search-bar-wrap,.conflict-banner,
+  .toast,.overlay{display:none!important;}
+  body{background:#fff;color:#000;}
+  .page{padding:0;max-width:100%;}
+  .card{box-shadow:none;border:1px solid #ccc;}
+  .card-header{background:#0b2e5e!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .print-title{display:block!important;}
+  #lista-citas .cita-item{break-inside:avoid;}
+}
+.print-title{display:none;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:820px){
+  .grid-main{grid-template-columns:1fr;}
+  header nav{display:none;}
+  .hero-pills{display:none;}
+}
+@media(max-width:480px){
+  .page{padding:1rem .75rem 2rem;}
+  .frow{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-cross">✚</div>
+    <div class="logo-name">IPC <span>SALUD</span></div>
+  </div>
+  <nav>
+    <a href="#">Salud Ocupacional</a>
+    <a href="#">Medicina Especializada</a>
+    <a href="#">Spa Médico</a>
+    <a href="#">Contacto</a>
+  </nav>
+  <span class="header-badge" style="margin-left:.75rem;">CITAS EN LÍNEA</span>
+</header>
+
+<!-- HERO -->
+<div class="hero-strip">
+  <div>
+    <h1>Agenda tu cita médica</h1>
+    <p>Centro Médico IPC Salud · Calle Cinco 242, Córpac, San Isidro · (01) 480 1243</p>
+  </div>
+  <div class="hero-pills">
+    <span class="pill">✦ Salud Ocupacional</span>
+    <span class="pill">✦ Medicina Física &amp; Rehabilitación</span>
+    <span class="pill">✦ Medicina Estética</span>
+    <span class="pill">✦ Spa Médico</span>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-c"><div class="stat-label">Total Citas</div><div class="stat-val" id="s-total">0</div></div>
+    <div class="stat-c green"><div class="stat-label">Confirmadas</div><div class="stat-val" id="s-conf">0</div></div>
+    <div class="stat-c navy"><div class="stat-label">Próximas</div><div class="stat-val" id="s-prox">0</div></div>
+    <div class="stat-c warn"><div class="stat-label">Pasadas</div><div class="stat-val" id="s-past">0</div></div>
+  </div>
+
+  <div class="grid-main">
+
+    <!-- LEFT: FORM + CALENDAR -->
+    <div>
+
+      <!-- CALENDAR -->
+      <div class="card" style="margin-bottom:1.2rem;">
+        <div class="cal-nav">
+          <button class="cal-btn" onclick="moveMonth(-1)">‹</button>
+          <span class="month-name" id="cal-title"></span>
+          <button class="cal-btn" onclick="moveMonth(1)">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+
+      <!-- NEW APPOINTMENT FORM -->
+      <div class="card">
+        <div class="card-header">
+          <span class="icon">📋</span>
+          <h2 id="form-title-h">Nueva Cita</h2>
+        </div>
+        <div class="card-body">
+          <!-- DNI PRIMERO -->
+          <div class="fgroup">
+            <label>DNI *</label>
+            <div style="position:relative">
+              <input id="f-dni" type="text" placeholder="Ingresa el DNI para autocompletar…" maxlength="15"
+                oninput="onDniInput(this.value)" style="padding-right:2.4rem"/>
+              <span id="dni-spinner" style="display:none;position:absolute;right:.7rem;top:50%;transform:translateY(-50%);font-size:.9rem">⏳</span>
+            </div>
+            <div id="dni-msg" style="font-size:.74rem;margin-top:3px;"></div>
+          </div>
+          <div class="frow">
+            <div class="fgroup">
+              <label>Apellidos y Nombres *</label>
+              <input id="f-apellido" type="text" placeholder="Apellidos"/>
+            </div>
+            <div class="fgroup">
+              <label>Nombre(s) *</label>
+              <input id="f-nombre" type="text" placeholder="Nombre(s)"/>
+            </div>
+          </div>
+          <div class="frow">
+            <div class="fgroup">
+              <label>Teléfono</label>
+              <input id="f-tel" type="tel" placeholder="+51 9xx xxx xxx"/>
+            </div>
+            <div class="fgroup">
+              <label>Seguro</label>
+              <input id="f-seguro" type="text" placeholder="Seguro médico" readonly style="background:var(--gray-100);color:var(--gray-500)"/>
+            </div>
+          </div>
+          <div class="fgroup">
+            <label>Especialidad *</label>
+            <select id="f-spec">
+              <option value="">— Seleccionar —</option>
+              <optgroup label="Salud Ocupacional">
+                <option>Medicina Ocupacional</option>
+                <option>Vigilancia Médica</option>
+              </optgroup>
+              <optgroup label="Medicina Especializada">
+                <option>Medicina Física y Rehabilitación</option>
+                <option>Traumatología y Ortopedia</option>
+                <option>Medicina Interna</option>
+                <option>Cardiología</option>
+                <option>Neumología</option>
+                <option>Otorrinolaringología</option>
+                <option>Psicología</option>
+              </optgroup>
+              <optgroup label="Medicina Estética &amp; Spa">
+                <option>Medicina Estética</option>
+                <option>Terapias Anti-aging</option>
+                <option>Vitamina C Intravenosa</option>
+                <option>Spa Médico</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="frow">
+            <div class="fgroup">
+              <label>Fecha *</label>
+              <input id="f-fecha" type="date"/>
+            </div>
+            <div class="fgroup">
+              <label>Hora *</label>
+              <select id="f-hora">
+                <option value="">— Hora —</option>
+              </select>
+            </div>
+          </div>
+          <div class="frow">
+            <div class="fgroup">
+              <label>Médico / Terapeuta</label>
+              <input id="f-medico" type="text" placeholder="Nombre del médico"/>
+            </div>
+            <div class="fgroup">
+              <label>Estado</label>
+              <select id="f-estado">
+                <option value="Pendiente">Pendiente</option>
+                <option value="Confirmada">Confirmada</option>
+                <option value="Cancelada">Cancelada</option>
+              </select>
+            </div>
+          </div>
+          <div class="fgroup">
+            <label>Motivo / Notas</label>
+            <textarea id="f-notas" placeholder="Descripción breve del motivo de la cita…"></textarea>
+          </div>
+          <button class="btn-primary" onclick="guardarCita()">
+            <span id="btn-lbl">✚ Registrar cita</span>
+          </button>
+          <button class="btn-ghost" onclick="resetForm()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: AGENDA VIEW -->
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">📅</span>
+        <h2>Agenda</h2>
+      </div>
+      <div class="card-body">
+        <div class="print-title" id="print-title"></div>
+        <div class="tabs">
+          <div class="tab active" id="tab-todas" onclick="setTab('todas')">Todas</div>
+          <div class="tab" id="tab-proximas" onclick="setTab('proximas')">Próximas</div>
+          <div class="tab" id="tab-hoy" onclick="setTab('hoy')">Hoy</div>
+          <div class="tab" id="tab-pasadas" onclick="setTab('pasadas')">Historial</div>
+        </div>
+
+        <!-- SEARCH + PRINT -->
+        <div class="search-bar-wrap">
+          <input id="buscador" type="text" placeholder="Buscar por nombre, DNI, médico o especialidad…" oninput="onSearch()"/>
+          <button class="search-clear" title="Limpiar" onclick="clearSearch()">✕</button>
+          <span class="search-result-count" id="search-count"></span>
+          <button class="btn-print" onclick="imprimirAgenda()">🖨 Imprimir</button>
+        </div>
+
+        <!-- CONFLICT BANNER -->
+        <div id="conflict-banner" style="display:none"></div>
+
+        <div id="lista-citas"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CONFIRM DELETE MODAL -->
+<div class="overlay" id="del-overlay">
+  <div class="modal">
+    <h3>¿Cancelar esta cita?</h3>
+    <p>Esta acción eliminará el registro de la cita. Puedes cancelarla o reprogramarla en su lugar.</p>
+    <div class="modal-actions">
+      <button class="btn-cancel-modal" onclick="closeModal()">Volver</button>
+      <button class="btn-del-modal" onclick="confirmDelete()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FOOTER -->
+<footer>
+  <b>IPC Centro de Salud Integral S.A.</b> · Calle Cinco 242–262, Córpac, San Isidro, Lima · (01) 480 1243 · contacto@ipcsalud.com
+</footer>
+
+<script>
+// ── BACKEND API (FastAPI + MySQL) ──
+// Cambia esta URL por la de tu servidor cuando lo despliegues
+const API_BASE = 'http://localhost:8000';
+
+let dniTimer = null;
+
+function onDniInput(val){
+  clearTimeout(dniTimer);
+  const msg = document.getElementById('dni-msg');
+  if(val.length < 6){ msg.textContent=''; return; }
+  dniTimer = setTimeout(()=>buscarPacientePorDni(val.trim()), 400);
+}
+
+async function buscarPacientePorDni(dni){
+  const spinner = document.getElementById('dni-spinner');
+  const msg = document.getElementById('dni-msg');
+  spinner.style.display='inline';
+  msg.textContent='';
+
+  try{
+    const res = await fetch(`${API_BASE}/paciente/${encodeURIComponent(dni)}`);
+    spinner.style.display='none';
+
+    if(res.status === 404){
+      msg.style.color='var(--gray-500)';
+      msg.textContent='DNI no encontrado en la BD — completa manualmente.';
+      return;
+    }
+    if(!res.ok) throw new Error('Error del servidor');
+
+    const p = await res.json();
+
+    document.getElementById('f-apellido').value = p.apellidos_nombres || '';
+    document.getElementById('f-nombre').value   = '';
+    document.getElementById('f-tel').value      = p.celular || '';
+    document.getElementById('f-seguro').value   = p.seguro  || '';
+
+    msg.style.color='var(--success)';
+    msg.textContent=`✔ Paciente encontrado: ${p.apellidos_nombres}`;
+
+  } catch(e){
+    spinner.style.display='none';
+    msg.style.color='var(--warn)';
+    msg.textContent='⚠ No se pudo conectar con el servidor.';
+  }
+}
+
+// ── DATA ──
+const KEY = 'ipc_citas_v2';
+let citas = JSON.parse(localStorage.getItem(KEY) || '[]');
+let editId = null;
+let delId  = null;
+let currentTab = 'todas';
+let calYear, calMonth;
+
+const TODAY = new Date();
+TODAY.setHours(0,0,0,0);
+const todayStr = TODAY.toISOString().slice(0,10);
+
+// ── HOURS ──
+const HORAS = ['07:00','07:30','08:00','08:30','09:00','09:30','10:00','10:30',
+               '11:00','11:30','12:00','12:30','14:00','14:30','15:00','15:30',
+               '16:00','16:30','17:00','17:30','18:00'];
+function fillHoras(){
+  const sel = document.getElementById('f-hora');
+  sel.innerHTML = '<option value="">— Hora —</option>';
+  HORAS.forEach(h => { const o=document.createElement('option'); o.value=h; o.textContent=h; sel.appendChild(o); });
+}
+fillHoras();
+
+// ── MONTHS ES ──
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+               'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DIAS_CORTOS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+
+// ── INIT CALENDAR ──
+calYear  = TODAY.getFullYear();
+calMonth = TODAY.getMonth();
+
+function renderCalendar(){
+  const first  = new Date(calYear, calMonth, 1);
+  const last   = new Date(calYear, calMonth+1, 0);
+  const startDow = first.getDay(); // 0=Sun
+  const daysInMonth = last.getDate();
+
+  document.getElementById('cal-title').textContent = `${MESES[calMonth]} ${calYear}`;
+
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+
+  // Day of week headers
+  DIAS_CORTOS.forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'cal-dow'; el.textContent = d;
+    grid.appendChild(el);
+  });
+
+  // Empty cells
+  for(let i=0;i<startDow;i++){
+    const el = document.createElement('div'); el.className='cal-day empty'; grid.appendChild(el);
+  }
+
+  // Day cells
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cellDate = new Date(calYear, calMonth, d);
+    const isToday = dateStr === todayStr;
+    const isPast  = cellDate < TODAY;
+    const hasCita = citas.some(c => c.fecha === dateStr);
+    const el = document.createElement('div');
+    let cls = 'cal-day';
+    if(isPast && !isToday) cls += ' past';
+    if(isToday) cls += ' today';
+    if(hasCita) cls += ' has-cita';
+    el.className = cls;
+    el.textContent = d;
+    el.title = hasCita ? 'Hay citas este día' : '';
+    el.onclick = () => {
+      if(!isPast || isToday){
+        document.getElementById('f-fecha').value = dateStr;
+        document.querySelectorAll('.cal-day.selected').forEach(x=>x.classList.remove('selected'));
+        el.classList.add('selected');
+      }
+    };
+    grid.appendChild(el);
+  }
+}
+
+function moveMonth(dir){
+  calMonth += dir;
+  if(calMonth>11){calMonth=0;calYear++;}
+  if(calMonth<0){calMonth=11;calYear--;}
+  renderCalendar();
+}
+
+// ── SAVE ──
+function guardarCita(){
+  const nombre  = document.getElementById('f-nombre').value.trim();
+  const apellido= document.getElementById('f-apellido').value.trim();
+  const spec    = document.getElementById('f-spec').value;
+  const fecha   = document.getElementById('f-fecha').value;
+  const hora    = document.getElementById('f-hora').value;
+
+  if(!nombre||!apellido||!spec||!fecha||!hora){
+    showToast('⚠ Completa los campos obligatorios (*)', true); return;
+  }
+
+  const cita = {
+    id:       editId || Date.now(),
+    nombre, apellido,
+    dni:      document.getElementById('f-dni').value.trim(),
+    tel:      document.getElementById('f-tel').value.trim(),
+    spec, fecha, hora,
+    medico:   document.getElementById('f-medico').value.trim(),
+    estado:   document.getElementById('f-estado').value,
+    notas:    document.getElementById('f-notas').value.trim(),
+  };
+
+  if(editId !== null){
+    citas = citas.map(c => c.id === editId ? cita : c);
+    showToast('✔ Cita actualizada');
+    editId = null;
+  } else {
+    citas.push(cita);
+    showToast('✔ Cita registrada correctamente');
+  }
+
+  save(); resetForm(); renderCalendar(); renderLista(); updateStats();
+}
+
+// ── EDIT ──
+function editCita(id){
+  const c = citas.find(x=>x.id===id);
+  if(!c) return;
+  editId = id;
+  document.getElementById('f-nombre').value   = c.nombre;
+  document.getElementById('f-apellido').value = c.apellido;
+  document.getElementById('f-dni').value      = c.dni;
+  document.getElementById('f-tel').value      = c.tel;
+  document.getElementById('f-spec').value     = c.spec;
+  document.getElementById('f-fecha').value    = c.fecha;
+  document.getElementById('f-hora').value     = c.hora;
+  document.getElementById('f-medico').value   = c.medico;
+  document.getElementById('f-estado').value   = c.estado;
+  document.getElementById('f-notas').value    = c.notas;
+  document.getElementById('form-title-h').textContent = 'Editar Cita';
+  document.getElementById('btn-lbl').textContent = '💾 Guardar cambios';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── DELETE ──
+function deleteCita(id){ delId=id; document.getElementById('del-overlay').classList.add('show'); }
+function closeModal(){ delId=null; document.getElementById('del-overlay').classList.remove('show'); }
+function confirmDelete(){
+  citas = citas.filter(c=>c.id!==delId);
+  save(); closeModal(); renderCalendar(); renderLista(); updateStats();
+  showToast('✔ Cita eliminada');
+}
+
+// ── RESET ──
+function resetForm(){
+  ['f-nombre','f-apellido','f-dni','f-tel','f-seguro','f-medico','f-notas','f-fecha'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  const dniMsg=document.getElementById('dni-msg'); if(dniMsg) dniMsg.textContent='';
+  document.getElementById('f-spec').value='';
+  document.getElementById('f-hora').value='';
+  document.getElementById('f-estado').value='Pendiente';
+  document.getElementById('form-title-h').textContent='Nueva Cita';
+  document.getElementById('btn-lbl').textContent='✚ Registrar cita';
+  editId=null;
+}
+
+// ── SEARCH ──
+let searchQuery = '';
+function onSearch(){
+  searchQuery = document.getElementById('buscador').value.trim().toLowerCase();
+  renderLista();
+}
+function clearSearch(){
+  document.getElementById('buscador').value='';
+  searchQuery='';
+  renderLista();
+}
+
+// ── CONFLICT DETECTION ──
+function detectConflicts(data){
+  const map = {};
+  data.forEach(c => {
+    const key = c.fecha + '|' + c.hora;
+    if(!map[key]) map[key]=[]; map[key].push(c);
+  });
+  return Object.values(map).filter(g=>g.length>1);
+}
+function renderConflicts(data){
+  const groups = detectConflicts(data);
+  const banner = document.getElementById('conflict-banner');
+  if(!groups.length){ banner.style.display='none'; return; }
+  banner.style.display='flex';
+  const items = groups.map(g=>{
+    const d = new Date(g[0].fecha+'T12:00:00');
+    const label = `${d.getDate()} ${['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][d.getMonth()]} · ${g[0].hora}`;
+    const names = g.map(c=>`${c.nombre} ${c.apellido}`).join(' y ');
+    return `<div class="conflict-item">⚠ ${label} — ${names}</div>`;
+  }).join('');
+  banner.innerHTML=`<span class="cb-icon">⚠️</span><div><strong>${groups.length} conflicto${groups.length>1?'s':''} de horario detectado${groups.length>1?'s':''}</strong>${items}</div>`;
+}
+
+// ── PRINT ──
+function imprimirAgenda(){
+  const tab = currentTab;
+  const tabLabels = {todas:'Todas las citas',proximas:'Próximas citas',hoy:'Citas de hoy',pasadas:'Historial de citas'};
+  const now = new Date();
+  const fecha = now.toLocaleDateString('es-PE',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('print-title').innerHTML =
+    `<h2 style="font-family:Outfit,sans-serif;color:#0b2e5e;margin-bottom:.2rem">IPC Salud — Agenda de Citas</h2>
+     <p style="font-size:.82rem;color:#7a8fa8;margin-bottom:1rem">${tabLabels[tab]} · Impreso el ${fecha}</p>`;
+  window.print();
+}
+
+// ── TAB ──
+function setTab(t){
+  currentTab=t;
+  ['todas','proximas','hoy','pasadas'].forEach(x=>{
+    document.getElementById('tab-'+x).classList.toggle('active',x===t);
+  });
+  renderLista();
+}
+
+// ── RENDER LIST ──
+function renderLista(){
+  const todayD = new Date(); todayD.setHours(0,0,0,0);
+  let data = [...citas].sort((a,b)=>a.fecha.localeCompare(b.fecha)||a.hora.localeCompare(b.hora));
+
+  if(currentTab==='proximas') data = data.filter(c=>new Date(c.fecha+'T12:00:00')>=todayD);
+  if(currentTab==='hoy')      data = data.filter(c=>c.fecha===todayStr);
+  if(currentTab==='pasadas')  data = data.filter(c=>new Date(c.fecha+'T12:00:00')<todayD);
+
+  // Conflict detection (before search filter)
+  renderConflicts(data);
+
+  // Search filter
+  if(searchQuery){
+    data = data.filter(c=>{
+      const hay = `${c.nombre} ${c.apellido} ${c.dni} ${c.medico} ${c.spec} ${c.tel} ${c.notas}`.toLowerCase();
+      return hay.includes(searchQuery);
+    });
+  }
+  const countEl = document.getElementById('search-count');
+  countEl.textContent = searchQuery ? `${data.length} resultado${data.length!==1?'s':''}` : '';
+
+  const cont = document.getElementById('lista-citas');
+  if(!data.length){
+    cont.innerHTML=`<div class="empty-msg"><span>📋</span>${searchQuery?'Sin resultados para "'+searchQuery+'"':'Sin citas en esta vista.'}</div>`;
+    return;
+  }
+
+  cont.innerHTML = data.map(c=>{
+    const d = new Date(c.fecha+'T12:00:00');
+    const dayNum  = d.getDate();
+    const monStr  = MESES[d.getMonth()].slice(0,3).toUpperCase();
+    const isPastC = d < todayD;
+    const badgeCls = isPastC ? 'badge-pasada' :
+                     c.estado==='Confirmada' ? 'badge-confirmada' :
+                     c.estado==='Cancelada'  ? 'badge-cancelada'  : 'badge-pendiente';
+    const estadoLbl = isPastC && c.estado!=='Cancelada' ? 'Realizada' : c.estado;
+    return `
+    <div class="cita-item">
+      <div class="cita-date-box">
+        <div class="day">${dayNum}</div>
+        <div class="mon">${monStr}</div>
+      </div>
+      <div class="cita-info">
+        <div class="cita-name">${c.nombre} ${c.apellido}</div>
+        <div class="cita-spec">${c.spec}</div>
+        <div class="cita-meta">
+          <span class="cita-chip">⏰ ${c.hora}</span>
+          ${c.medico?`<span class="cita-chip">👨‍⚕️ ${c.medico}</span>`:''}
+          ${c.dni?`<span class="cita-chip">🪪 ${c.dni}</span>`:''}
+          ${c.tel?`<span class="cita-chip">📞 ${c.tel}</span>`:''}
+          <span class="badge-estado ${badgeCls}">${estadoLbl}</span>
+        </div>
+        ${c.notas?`<div style="font-size:.76rem;color:var(--gray-500);margin-top:.3rem;font-style:italic">"${c.notas}"</div>`:''}
+      </div>
+      <div class="cita-actions">
+        <button class="ic-btn edit" title="Editar" onclick="editCita(${c.id})">✏</button>
+        <button class="ic-btn del"  title="Eliminar" onclick="deleteCita(${c.id})">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── STATS ──
+function updateStats(){
+  const todayD = new Date(); todayD.setHours(0,0,0,0);
+  document.getElementById('s-total').textContent = citas.length;
+  document.getElementById('s-conf').textContent  = citas.filter(c=>c.estado==='Confirmada').length;
+  document.getElementById('s-prox').textContent  = citas.filter(c=>new Date(c.fecha+'T12:00:00')>=todayD).length;
+  document.getElementById('s-past').textContent  = citas.filter(c=>new Date(c.fecha+'T12:00:00')<todayD).length;
+}
+
+// ── STORAGE ──
+function save(){ localStorage.setItem(KEY, JSON.stringify(citas)); }
+
+// ── TOAST ──
+let tTimer;
+function showToast(msg, err=false){
+  const t = document.getElementById('toast');
+  t.textContent=msg; t.className='toast show'+(err?' error':'');
+  clearTimeout(tTimer); tTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ── KEYBOARD ──
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+// ── DEMO DATA ──
+if(!citas.length){
+  const pad = (n,d=2) => String(n).padStart(d,'0');
+  const makeDate = (offset) => {
+    const d = new Date(TODAY); d.setDate(d.getDate()+offset);
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  };
+  const demo = [
+    {id:1,nombre:'Rosa',apellido:'Medina Soto',dni:'47231890',tel:'987123456',spec:'Medicina Ocupacional',fecha:makeDate(-30),hora:'09:00',medico:'Dr. Vargas',estado:'Confirmada',notas:'Control anual pre-ocupacional'},
+    {id:2,nombre:'Jorge',apellido:'Quispe Torres',dni:'28456710',tel:'951234567',spec:'Medicina Física y Rehabilitación',fecha:makeDate(-15),hora:'10:30',medico:'Dra. Paredes',estado:'Confirmada',notas:'Seguimiento lumbalgia'},
+    {id:3,nombre:'Carla',apellido:'Huamán Ruiz',dni:'73012456',tel:'998765432',spec:'Medicina Estética',fecha:makeDate(-7),hora:'15:00',medico:'Dra. Leal',estado:'Confirmada',notas:''},
+    {id:4,nombre:'Manuel',apellido:'Flores Cárdenas',dni:'61234890',tel:'',spec:'Cardiología',fecha:makeDate(-3),hora:'08:30',medico:'Dr. Soto',estado:'Confirmada',notas:'Electrocardiograma y evaluación'},
+    {id:5,nombre:'Lucía',apellido:'Benítez Álvarez',dni:'55432178',tel:'945678901',spec:'Psicología',fecha:makeDate(0),hora:'11:00',medico:'Lic. Castro',estado:'Confirmada',notas:'Primera consulta'},
+    {id:6,nombre:'Andrés',apellido:'Castillo Reyes',dni:'43218765',tel:'912345678',spec:'Vigilancia Médica',fecha:makeDate(2),hora:'09:30',medico:'Dr. Vargas',estado:'Pendiente',notas:''},
+    {id:7,nombre:'Sofía',apellido:'Núñez Paredes',dni:'88901234',tel:'987654321',spec:'Traumatología y Ortopedia',fecha:makeDate(5),hora:'14:00',medico:'Dr. Mendez',estado:'Confirmada',notas:'Revisión rodilla derecha'},
+    {id:8,nombre:'Pedro',apellido:'Salcedo Vega',dni:'12389045',tel:'951789123',spec:'Terapias Anti-aging',fecha:makeDate(8),hora:'16:00',medico:'Dra. Leal',estado:'Pendiente',notas:'Evaluación inicial'},
+    {id:9,nombre:'Diana',apellido:'Romero Chávez',dni:'67823401',tel:'',spec:'Neumología',fecha:makeDate(14),hora:'10:00',medico:'Dr. Ramos',estado:'Confirmada',notas:'Espirometría'},
+    {id:10,nombre:'Luis',apellido:'Campos Mora',dni:'34512678',tel:'998001122',spec:'Vitamina C Intravenosa',fecha:makeDate(21),hora:'07:30',medico:'',estado:'Pendiente',notas:''},
+  ];
+  citas = demo;
+  save();
+}
+
+// ── INIT ──
+renderCalendar();
+renderLista();
+updateStats();
+</script>
+</body>
+</html>
